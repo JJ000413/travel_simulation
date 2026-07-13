@@ -1,0 +1,32 @@
+[
+  {
+    "country_eng_nm": "Egypt",
+    "country_iso_alp2": "EG",
+    "country_nm": "이집트",
+    "current_travel_alarm": "3단계: 철수권고",
+    "suicide_death_rate": 4.96,
+    "suicide_death_rate_year": 2019,
+    "unemployment_rate": 7.31,
+    "unemployment_rate_year": 2023
+  },
+  {
+    "country_eng_nm": "Egypt",
+    "country_iso_alp2": "EG",
+    "country_nm": "이집트",
+    "current_travel_alarm": "2단계: 여행자제",
+    "suicide_death_rate": 4.96,
+    "suicide_death_rate_year": 2019,
+    "unemployment_rate": 7.31,
+    "unemployment_rate_year": 2023
+  },
+  {
+    "country_eng_nm": "Egypt",
+    "country_iso_alp2": "EG",
+    "country_nm": "이집트",
+    "current_travel_alarm": "1단계: 여행유의",
+    "suicide_death_rate": 4.96,
+    "suicide_death_rate_year": 2019,
+    "unemployment_rate": 7.31,
+    "unemployment_rate_year": 2023
+  }
+]

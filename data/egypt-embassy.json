@@ -1,0 +1,20 @@
+[
+  {
+    "center_tel_no": "+82-2-3210-0404",
+    "country_eng_nm": "Egypt",
+    "country_iso_alp2": "EG",
+    "country_nm": "이집트",
+    "embassy_cd": "eg",
+    "embassy_kor_nm": "주 이집트 대한민국 대사관",
+    "embassy_lat": 30.041069,
+    "embassy_lng": 31.215145,
+    "embassy_manage_ty_cd": "1",
+    "embassy_manage_ty_cd_nm": "일반",
+    "embassy_ty_cd": "10",
+    "embassy_ty_cd_nm": "대사관",
+    "emblgbd_addr": "3 Boulos Hanna, Ad Doqi A, Dokki, Giza Governorate 3753210 이집트",
+    "free_tel_no": null,
+    "tel_no": "+20-2-3761-1234",
+    "urgency_tel_no": "+20-12-8333-3236"
+  }
+]

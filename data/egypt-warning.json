@@ -1,0 +1,24 @@
+[
+  {
+    "attention": null,
+    "attention_note": "다합•샴엘셰이크지역, 카이로 등 나일강 유역 도시지역, 마르트루~지중해 유역 ",
+    "attention_partial": "여행유의(일부)",
+    "ban_note": "",
+    "ban_yn_partial": null,
+    "ban_yna": null,
+    "continent": "중동",
+    "control": null,
+    "control_note": "서부사막, 시나이반도 남부 일부지역(성캐더린•타바)",
+    "control_partial": "여행자제(일부)",
+    "country_en_name": "Egypt",
+    "country_name": "이집트",
+    "id": "818",
+    "img_url": "https://opendata.mofa.go.kr:8444/fileDownload/images/country_images/flags/172/20241014_140640284.png",
+    "img_url_2": "https://www.0404.go.kr/files/image/COUNTRY_178/3",
+    "iso_code": "EGY",
+    "limita": null,
+    "limita_note": "중•북부 시나이 반도(1,2단계 지역 제외), 리비아 국경으로부터 30km까지",
+    "limita_partial": "철수권고(일부)",
+    "wrt_dt": null
+  }
+]

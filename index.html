@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>외교부 공공데이터 경진대회 - 해외체류시뮬레이션</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Leaflet.js CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom Stylesheet (with cache buster) -->
+    <link rel="stylesheet" href="style.css?v=12">
+</head>
+<body>
+    <div class="glass-bg"></div>
+    <div class="glow-dots"></div>
+
+    <header class="main-header">
+        <div class="logo" id="logo-btn" title="처음 세계지도로 돌아가기">
+            <i class="fa-solid fa-plane-departure globe-spin"></i>
+            <span>외교부공공데이터경진대회_<span class="highlight">해외체류시뮬레이션</span></span>
+        </div>
+        <div class="subtitle">외교 공공데이터 기반 7일간의 해외체류 시뮬레이션</div>
+        <div class="version">MVP v2.0 (이집트편)</div>
+    </header>
+
+    <!-- Main grid layout -->
+    <main class="main-container start-state" id="main-layout">
+        <!-- 1. 대화형 세계 지도 (처음에는 화면 전체 차지) -->
+        <section class="panel map-panel glass-card" id="map-panel-container">
+            <div class="card-header">
+                <h2><i class="fa-solid fa-map-location-dot"></i> 대화형 세계 지도</h2>
+                <!-- 국가 검색 바 추가 -->
+                <div class="search-box-container">
+                    <input type="text" id="map-search-input" placeholder="국가명 검색 (예: 이집트, 일본)...">
+                    <button id="btn-map-search" title="검색"><i class="fa-solid fa-magnifying-glass"></i></button>
+                </div>
+            </div>
+            <div id="map"></div>
+        </section>
+
+        <!-- 2. 시뮬레이션 인터페이스 카드 -->
+        <div id="sim-card" class="glass-card hidden">
+            <!-- 2-1. 대기/시작 화면 -->
+            <div id="sim-start-view" class="center-content">
+                <i class="fa-solid fa-route hero-icon"></i>
+                <h3>이집트 7일 체류 시뮬레이션</h3>
+                <p>입국 규정, 언어, 모스크 사원 복장 예절, 돈 분실 시 대처 등 7일간의 돌발상황을 대화식으로 해결해 보세요.</p>
+                <button id="btn-start-sim" class="btn btn-primary">이집트 7일 체류 시뮬레이션 시작 <i class="fa-solid fa-play"></i></button>
+            </div>
+
+            <!-- 2-2. 에피소드 진행/플레이 화면 -->
+            <div id="sim-play-view" class="hidden">
+                <div class="sim-header">
+                    <div class="sim-meta">
+                        <span class="sim-step" id="sim-day-indicator">DAY 1 / 7</span>
+                        <span class="sim-episode-title" id="sim-episode-title">에피소드 제목</span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="sim-progress"></div>
+                    </div>
+                </div>
+                
+                <div class="sim-image-container">
+                    <img id="sim-image" src="" alt="상황 비주얼">
+                </div>
+                
+                <p id="sim-question-desc" class="question-desc">상황 설명 텍스트</p>
+                
+                <!-- 인터랙션 영역 A: 표준 선택지 (라디오 버튼 카드) -->
+                <div id="sim-standard-choices" class="choices-container">
+                    <!-- 동적 주입 -->
+                </div>
+
+                <!-- 인터랙션 영역 B: 3일차 모스크 옷장 커스텀 선택지 -->
+                <div id="sim-wardrobe-container" class="hidden">
+                    <div class="wardrobe-section">
+                        <h4><i class="fa-solid fa-user-tag"></i> 1단계: 성별 선택</h4>
+                        <div class="gender-btn-group">
+                            <button class="btn btn-choice-sub selected" id="btn-gender-female" data-gender="female">여성 방문자</button>
+                            <button class="btn btn-choice-sub" id="btn-gender-male" data-gender="male">남성 방문자</button>
+                        </div>
+                    </div>
+                    <div class="wardrobe-section">
+                        <h4><i class="fa-solid fa-shirt"></i> 2단계: 옷 고르기</h4>
+                        <div class="wardrobe-selectors">
+                            <div class="wardrobe-item-select">
+                                <label for="select-wardrobe-bottom">하의</label>
+                                <select id="select-wardrobe-bottom" class="custom-select">
+                                    <option value="반바지">반바지</option>
+                                    <option value="긴바지">긴바지</option>
+                                </select>
+                            </div>
+                            <div class="wardrobe-item-select">
+                                <label for="select-wardrobe-top">상의</label>
+                                <select id="select-wardrobe-top" class="custom-select">
+                                    <option value="반팔">반팔</option>
+                                    <option value="긴팔">긴팔</option>
+                                </select>
+                            </div>
+                            <div class="wardrobe-item-select" id="wardrobe-hair-container">
+                                <label for="select-wardrobe-hair">머리 가리개</label>
+                                <select id="select-wardrobe-hair" class="custom-select">
+                                    <option value="착용하지 않음">착용하지 않음</option>
+                                    <option value="스카프">스카프</option>
+                                    <option value="모자">모자</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 인터랙션 영역 C: 4일차/6일차 순서 배열 커스텀 선택지 -->
+                <div id="sim-sorting-container" class="hidden">
+                    <div id="sorting-scenario-selector" class="hidden">
+                        <h4 style="margin-bottom: 12px;">분실한 소지품 종류를 먼저 선택하세요.</h4>
+                        <div class="gender-btn-group">
+                            <button class="btn btn-choice-sub" id="btn-lost-card">신용카드 분실</button>
+                            <button class="btn btn-choice-sub" id="btn-lost-cash">현금 분실</button>
+                        </div>
+                    </div>
+                    <div id="sorting-play-block" class="hidden">
+                        <h4 style="margin-bottom: 8px;"><i class="fa-solid fa-sort"></i> 행동 순서 배열</h4>
+                        <p class="sorting-help">아래 행동 카드들을 가장 합리적이고 안전한 대응 순서로 차례대로 클릭하여 배치하세요.</p>
+                        
+                        <div class="sorting-zone">
+                            <div class="sorting-pile-title">대기 중인 행동 (클릭하면 아래로 이동)</div>
+                            <div class="sorting-pool" id="sorting-pool-items"></div>
+                        </div>
+                        
+                        <div class="sorting-zone">
+                            <div class="sorting-pile-title" style="color: var(--color-secondary);">내가 구성한 순서 (클릭하면 취소)</div>
+                            <div class="sorting-result" id="sorting-ordered-items"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <button id="btn-submit-action" class="btn btn-primary" style="margin-top: 10px;" disabled>대응 결정하기</button>
+            </div>
+
+            <!-- 2-3. 에피소드 결과 화면 -->
+            <div id="sim-episode-result-view" class="hidden">
+                <div class="result-header-card">
+                    <div class="badge-status-container">
+                        <span class="badge-eval" id="episode-result-badge">평가 로딩 중</span>
+                        <span class="badge-score" id="episode-result-score">+0점</span>
+                    </div>
+                    <h3 id="episode-result-title">1일차 결과</h3>
+                </div>
+
+                <div class="sim-image-container" style="margin-top: 14px; margin-bottom: 4px; flex-shrink: 0;">
+                    <img id="sim-result-image" src="" alt="결과 비주얼">
+                </div>
+
+                <div class="result-content-body">
+                    <div class="result-section">
+                        <h4><i class="fa-solid fa-comment-dots"></i> 인물 반응 및 상황 결과</h4>
+                        <p class="result-desc-text" id="episode-result-desc">상황 결과 설명</p>
+                    </div>
+
+                    <div class="result-section">
+                        <h4><i class="fa-solid fa-lightbulb"></i> 외교 가이드 해설</h4>
+                        <p class="result-commentary-text" id="episode-result-commentary">해설 내용</p>
+                    </div>
+
+                    <!-- 권장 대처 정답 순서 노출 블록 -->
+                    <div class="result-section hidden" id="episode-correct-answer-section">
+                        <h4><i class="fa-solid fa-square-check" style="color: var(--appropriate-color);"></i> 권장 대처 정답 순서</h4>
+                        <div class="result-desc-text" style="border-left-color: var(--appropriate-color); background: rgba(5, 150, 105, 0.02); line-height: 1.6;" id="episode-correct-answer-text">
+                            <!-- 정답 리스트 동적 주입 -->
+                        </div>
+                    </div>
+
+                    <!-- 공공데이터 출처 정보 카드 -->
+                    <div class="source-info-card" id="episode-source-card">
+                        <div class="source-header">
+                            <span class="source-tag" id="source-doc-category">공식 자료</span>
+                            <span class="source-datatype" id="source-data-type">데이터 종류</span>
+                        </div>
+                        <div class="source-title-row">
+                            <span class="label">정보 제목:</span>
+                            <strong id="source-title">관련 고시 정보</strong>
+                        </div>
+                        <div class="source-row">
+                            <span class="label">최근 갱신:</span>
+                            <span id="source-date">2026-01-01</span>
+                        </div>
+                        <div class="source-row">
+                            <span class="label">관련 공관:</span>
+                            <span id="source-embassy">주이집트 대사관</span>
+                        </div>
+                        <div class="source-details">
+                            <strong>실제 정보 내용:</strong>
+                            <p id="source-utilized-content">공공데이터 내용...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-group-row">
+                    <button id="btn-retry-choice" class="btn btn-secondary"><i class="fa-solid fa-rotate-left"></i> 다른 선택지 체험하기</button>
+                    <button id="btn-next-day" class="btn btn-primary">다음 날짜로 이동 <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+            </div>
+
+            <!-- 2-4. 개발 예정 국가 시작 차단 화면 -->
+            <div id="sim-unsupported-view" class="center-content hidden">
+                <i class="fa-solid fa-hourglass-half hero-icon" style="color: var(--color-accent); text-shadow: 0 0 15px rgba(245,158,11,0.25);"></i>
+                <h3 id="unsupported-country-title">개발 준비 중</h3>
+                <p id="unsupported-country-desc">현재 이 국가는 외교부 공공데이터 연동 및 시뮬레이션 시나리오를 개발 준비 중입니다.</p>
+                <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-glass); border-radius: 8px; padding: 14px; font-size: 12px; color: var(--text-secondary); margin-top: 10px; max-width: 325px; line-height: 1.5;">
+                    MVP 버전인 <b>이집트 (Egypt)</b> 시뮬레이션은 즉시 플레이 가능합니다. 지도의 이집트를 클릭하거나 검색창에 입력해 보세요!
+                </div>
+                <button id="btn-back-to-map-unsupported" class="btn btn-secondary" style="margin-top: 15px;"><i class="fa-solid fa-map"></i> 세계지도로 돌아가기</button>
+            </div>
+
+            <!-- 2-5. 최종 결과 리포트 화면 -->
+            <div id="sim-final-report-view" class="hidden">
+                <div class="final-header">
+                    <i class="fa-solid fa-circle-check final-success-icon"></i>
+                    <h3>이집트 7일 체류 훈련 완료!</h3>
+                    <p>사용자의 최초 대처 선택만을 기준으로 산출된 종합 안전 평가 보고서입니다.</p>
+                </div>
+
+                <!-- 총점 보드 -->
+                <div class="final-score-board">
+                    <span class="board-label">종합 평가 점수</span>
+                    <span class="board-value" id="final-total-score">0 / 70점</span>
+                    <div class="board-progress-container">
+                        <div class="board-progress-bar" id="final-total-progress"></div>
+                    </div>
+                </div>
+
+                <!-- 영역별 평가 점수 -->
+                <div class="eval-grid">
+                    <div class="eval-card">
+                        <div class="eval-header-row">
+                            <span>입출국 준비</span>
+                            <strong id="score-eval-entry">0 / 20</strong>
+                        </div>
+                        <div class="bar-bg"><div class="bar-fill" id="bar-eval-entry"></div></div>
+                    </div>
+                    <div class="eval-card">
+                        <div class="eval-header-row">
+                            <span>문화 이해 및 존중</span>
+                            <strong id="score-eval-culture">0 / 20</strong>
+                        </div>
+                        <div class="bar-bg"><div class="bar-fill" id="bar-eval-culture"></div></div>
+                    </div>
+                    <div class="eval-card">
+                        <div class="eval-header-row">
+                            <span>안전사고 대응</span>
+                            <strong id="score-eval-safety">0 / 20</strong>
+                        </div>
+                        <div class="bar-bg"><div class="bar-fill" id="bar-eval-safety"></div></div>
+                    </div>
+                    <div class="eval-card">
+                        <div class="eval-header-row">
+                            <span>공식정보 및 공관 활용</span>
+                            <strong id="score-eval-service">0 / 10</strong>
+                        </div>
+                        <div class="bar-bg"><div class="bar-fill" id="bar-eval-service"></div></div>
+                    </div>
+                </div>
+
+                <!-- AI 및 종합 피드백 리포트 -->
+                <div class="feedback-container">
+                    <h4><i class="fa-solid fa-robot"></i> 종합 안전 코칭 피드백 (AI 연산)</h4>
+                    <div class="feedback-text" id="final-feedback-box">
+                        <div class="feedback-section-block">
+                            <div class="feedback-q-note" id="feedback-ai-text">
+                                피드백을 산출 중입니다...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 날짜별 최초 선택 기록 -->
+                <div class="history-container">
+                    <h4><i class="fa-solid fa-history"></i> 날짜별 나의 최초 대응 기록</h4>
+                    <div class="history-list" id="final-history-list">
+                        <!-- 동적 주입 -->
+                    </div>
+                </div>
+
+                <!-- 활용한 공공데이터 목록 -->
+                <div class="data-sources-container">
+                    <h4><i class="fa-solid fa-database"></i> 이번 시뮬레이션에 활용된 외교부 공공데이터 목록</h4>
+                    <ul class="data-sources-list" id="final-data-list">
+                        <li><i class="fa-solid fa-circle-check"></i> 외교부_국가별 안전정보 (기념품 문화재 단속, 드론 반입금지 등)</li>
+                        <li><i class="fa-solid fa-circle-check"></i> 외교부_국가·지역별 재외공관 정보 (주이집트 대사관 여권분실 지침)</li>
+                        <li><i class="fa-solid fa-circle-check"></i> 외교부_여행경보제도 정보 (이집트 일부지역 철수권고 등)</li>
+                        <li><i class="fa-solid fa-circle-check"></i> 외교부_국가·지역별 치안환경 (관광지 소매치기 및 택시 호객 사고)</li>
+                    </ul>
+                </div>
+
+                <button id="btn-restart-travel" class="btn btn-primary" style="margin-top: 15px;"><i class="fa-solid fa-rotate"></i> 이집트 체류 처음부터 다시 시작</button>
+            </div>
+        </div>
+
+        <!-- 3. 국가 기본 정보 카드 (7일 시뮬레이션 종료 시 결과 리포트 우측에 노출) -->
+        <div id="country-info-card" class="glass-card hidden">
+            <div class="card-header">
+                <h2 id="country-title"><img src="./images/egypt.png" alt="이집트 국기" class="country-flag-icon"> 이집트 (Egypt)</h2>
+                <span id="travel-warning-badge" class="warning-badge">경보 상태 로드 중</span>
+            </div>
+            
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="label">수도</span>
+                    <span class="value" id="info-capital">로드 중...</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">언어</span>
+                    <span class="value" id="info-language">로드 중...</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">통화</span>
+                    <span class="value" id="info-currency">로드 중...</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">치안 환경</span>
+                    <span class="value text-warning" id="info-security">로드 중...</span>
+                </div>
+            </div>
+
+            <div class="embassy-section">
+                <h3><i class="fa-solid fa-building-shield"></i> 재외공관(대사관) 연락처</h3>
+                <p class="embassy-name" id="embassy-name">주이집트 대한민국 대사관</p>
+                <div class="contact-row">
+                    <span><i class="fa-solid fa-phone"></i> 대표전화:</span>
+                    <strong id="embassy-tel">로드 중...</strong>
+                </div>
+                <div class="contact-row text-danger">
+                    <span><i class="fa-solid fa-phone-volume"></i> 긴급전화 (24시간):</span>
+                    <strong id="embassy-urgent">로드 중...</strong>
+                </div>
+                <div class="contact-row">
+                    <span><i class="fa-solid fa-location-dot"></i> 주소:</span>
+                    <span class="address-text" id="embassy-addr">로드 중...</span>
+                </div>
+            </div>
+
+            <div class="accordion">
+                <button class="accordion-header active" id="btn-safety-notices">
+                    <span><i class="fa-solid fa-bullhorn"></i> 외교부 최신 안전 공지사항 (최근 3건)</span>
+                    <i class="fa-solid fa-chevron-down caret"></i>
+                </button>
+                <div class="accordion-content show" id="safety-notices-list">
+                    <div class="loading-spinner"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Leaflet.js -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    
+    <!-- App JavaScript (with cache buster) -->
+    <script src="app.js?v=12"></script>
+</body>
+</html>
